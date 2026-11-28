@@ -1,0 +1,6 @@
+struct Wheel
+{
+    float velocity;
+    float steering_angle;
+    boolean motor_enabled;
+};

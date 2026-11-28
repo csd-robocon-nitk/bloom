@@ -1,0 +1,3 @@
+float32 velocity
+float32 steering_angle
+bool motor_enabled
