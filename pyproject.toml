@@ -1,0 +1,6 @@
+[project]
+name = "bloom"
+version = "0.1.0"
+
+[tool.setuptools.packages.find]
+include = ["bloom*", "cli*", "config*", "generated*", "dependencies*"]

@@ -7,9 +7,12 @@ def test_wheel_idl_generation():
         "examples/wheel_controller/interfaces/Wheel.msg"
     )
 
-    idl = generate_idl(msg)
+    idl = generate_idl(msg, package_name="bloom_interfaces")
 
     assert "struct Wheel" in idl
     assert "float velocity;" in idl
     assert "float steering_angle;" in idl
     assert "boolean motor_enabled;" in idl
+    assert "module bloom_interfaces" in idl
+    assert "module msg" in idl
+    assert "struct Wheel" in idl

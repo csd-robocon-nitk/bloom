@@ -1,0 +1,15 @@
+project:
+  name: wheel_controller
+
+ros:
+  package_name: bloom_interfaces
+
+interfaces:
+  directory: interfaces
+
+target:
+  platform: esp32
+  transport: udp
+  agent:
+    address: 192.168.1.100
+    port: 8888

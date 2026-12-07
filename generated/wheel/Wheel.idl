@@ -1,6 +1,12 @@
-struct Wheel
+module bloom_interfaces
 {
-    float velocity;
-    float steering_angle;
-    boolean motor_enabled;
+    module msg
+    {
+        struct Wheel
+        {
+            float velocity;
+            float steering_angle;
+            boolean motor_enabled;
+        };
+    };
 };

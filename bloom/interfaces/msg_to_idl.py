@@ -2,10 +2,14 @@ from bloom.interfaces.type_mapping import ros_type_to_idl
 from bloom.interfaces.ros_msg import ROSMessage
 
 
-def generate_idl(message: ROSMessage) -> str:
+def generate_idl(message: ROSMessage, package_name: str) -> str:
     lines = [
-        f"struct {message.name}",
-        "{"
+        f"module {package_name}",
+        "{",
+        "    module msg",
+        "    {",
+        f"        struct {message.name}",
+        "        {"
     ]
 
     for field in message.fields:
@@ -19,8 +23,12 @@ def generate_idl(message: ROSMessage) -> str:
 
             idl_type = f"{idl_type}[{field.array_size}]"
 
-        lines.append(f"    {idl_type} {field.name};")
+        lines.append(f"            {idl_type} {field.name};")
 
-    lines.append("};")
+    lines.extend([
+        "        };",
+        "    };",
+        "};"
+    ])
 
     return "\n".join(lines)
