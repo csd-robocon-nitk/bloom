@@ -30,22 +30,18 @@ extern "C"
 #include <stdint.h>
 #include <stdbool.h>
 
-/*!
- * @brief This struct represents the structure Wheel defined by the user in the IDL file.
- * @ingroup Wheel
- */
-typedef struct Wheel
+typedef struct bloom_interfaces_msg_Wheel
 {
     float velocity;
     float steering_angle;
     bool motor_enabled;
-} Wheel;
+} bloom_interfaces_msg_Wheel;
 
 struct ucdrBuffer;
 
-bool Wheel_serialize_topic(struct ucdrBuffer* writer, const Wheel* topic);
-bool Wheel_deserialize_topic(struct ucdrBuffer* reader, Wheel* topic);
-uint32_t Wheel_size_of_topic(const Wheel* topic, uint32_t size);
+bool bloom_interfaces_msg_Wheel_serialize_topic(struct ucdrBuffer* writer, const bloom_interfaces_msg_Wheel* topic);
+bool bloom_interfaces_msg_Wheel_deserialize_topic(struct ucdrBuffer* reader, bloom_interfaces_msg_Wheel* topic);
+uint32_t bloom_interfaces_msg_Wheel_size_of_topic(const bloom_interfaces_msg_Wheel* topic, uint32_t size);
 
 
 #ifdef __cplusplus

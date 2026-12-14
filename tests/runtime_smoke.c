@@ -9,7 +9,7 @@ static bool serialize_wheel(
     const void *message
 )
 {
-    return Wheel_serialize_topic(buffer, (const Wheel *)message);
+    return bloom_interfaces_msg_Wheel_serialize_topic(buffer, (const bloom_interfaces_msg_Wheel *)message);
 }
 
 static void on_wheel(
@@ -29,12 +29,12 @@ static void on_wheel(
     (void)length;
     (void)args;
 
-    Wheel wheel;
+    bloom_interfaces_msg_Wheel wheel;
 
-    if (Wheel_deserialize_topic(ub, &wheel))
+    if (bloom_interfaces_msg_Wheel_deserialize_topic(ub, &wheel))
     {
         printf(
-            "[Test] Received Wheel: velocity=%.2f, steering=%.2f, motor=%d\n",
+            "[Test] Received bloom_interfaces_msg_Wheel: velocity=%.2f, steering=%.2f, motor=%d\n",
             wheel.velocity,
             wheel.steering_angle,
             wheel.motor_enabled
@@ -54,39 +54,39 @@ int main(void)
     if (!bloom_create_participant(&runtime, "bloom_participant"))
         goto cleanup;
 
-    if (!bloom_create_topic(&runtime, "WheelTopic", "Wheel"))
+    if (!bloom_create_topic(&runtime, "rt/wheel", "bloom_interfaces::msg::dds_::Wheel_"))
         goto cleanup;
 
     if (!bloom_create_publisher(&runtime))
         goto cleanup;
 
-    if (!bloom_create_datawriter(&runtime, "WheelTopic", "Wheel"))
+    if (!bloom_create_datawriter(&runtime, "rt/wheel", "bloom_interfaces::msg::dds_::Wheel_"))
         goto cleanup;
 
     if (!bloom_create_subscriber(&runtime))
         goto cleanup;
 
-    if (!bloom_create_datareader(&runtime, "WheelTopic", "Wheel"))
+    if (!bloom_create_datareader(&runtime, "rt/wheel", "bloom_interfaces::msg::dds_::Wheel_"))
         goto cleanup;
 
     if (!bloom_request_data(&runtime))
         goto cleanup;
-
-    Wheel wheel = {
+    sleep(3);
+    bloom_interfaces_msg_Wheel wheel = {
         .velocity = 2.5f,
         .steering_angle = 0.4f,
         .motor_enabled = true
     };
 
-    uint32_t size = Wheel_size_of_topic(&wheel, 0);
+    uint32_t size = bloom_interfaces_msg_Wheel_size_of_topic(&wheel, 0);
 
     if (!bloom_publish(&runtime, &wheel, size, serialize_wheel))
     {
-        printf("[Test] Wheel publishing failed\n");
+        printf("[Test] bloom_interfaces_msg_Wheel publishing failed\n");
         goto cleanup;
     }
 
-    printf("[Test] Wheel message published\n");
+    printf("[Test] bloom_interfaces_msg_Wheel message published\n");
 
     printf("[Test] Bloom runtime running...\n");
 

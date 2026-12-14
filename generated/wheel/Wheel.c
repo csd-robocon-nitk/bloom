@@ -24,7 +24,7 @@
 #include <ucdr/microcdr.h>
 #include <string.h>
 
-bool Wheel_serialize_topic(ucdrBuffer* writer, const Wheel* topic)
+bool bloom_interfaces_msg_Wheel_serialize_topic(ucdrBuffer* writer, const bloom_interfaces_msg_Wheel* topic)
 {
     bool success = true;
 
@@ -37,7 +37,7 @@ bool Wheel_serialize_topic(ucdrBuffer* writer, const Wheel* topic)
     return success && !writer->error;
 }
 
-bool Wheel_deserialize_topic(ucdrBuffer* reader, Wheel* topic)
+bool bloom_interfaces_msg_Wheel_deserialize_topic(ucdrBuffer* reader, bloom_interfaces_msg_Wheel* topic)
 {
     bool success = true;
 
@@ -50,7 +50,7 @@ bool Wheel_deserialize_topic(ucdrBuffer* reader, Wheel* topic)
     return success && !reader->error;
 }
 
-uint32_t Wheel_size_of_topic(const Wheel* topic, uint32_t size)
+uint32_t bloom_interfaces_msg_Wheel_size_of_topic(const bloom_interfaces_msg_Wheel* topic, uint32_t size)
 {
     uint32_t previousSize = size;
         size += ucdr_alignment(size, 4) + 4;
