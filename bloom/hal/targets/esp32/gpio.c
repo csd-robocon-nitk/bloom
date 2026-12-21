@@ -20,6 +20,10 @@ bool bloom_gpio_init(const BloomGpioConfig *config)
         config->pull != BLOOM_GPIO_PULL_DOWN)
         return false;
 
+    if (!GPIO_IS_VALID_OUTPUT_GPIO(config->pin) &&
+        config->pull != BLOOM_GPIO_PULL_NONE)
+        return false;
+
     gpio_num_t gpio_num = (gpio_num_t)config->pin;
 
     if (config->mode == BLOOM_GPIO_MODE_OUTPUT)

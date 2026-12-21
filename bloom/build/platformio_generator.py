@@ -25,9 +25,16 @@ _STARTER_MAIN_C = "\n".join([
 ])
 
 
-def _render_platformio_ini(board: str, platform: str, framework: str) -> str:
-    return "\n".join([
-        "; Note: link Micro-XRCE-DDS-Client v3.0.2 as an ESP-IDF component before building.",
+def _render_platformio_ini(
+    board: str,
+    platform: str,
+    framework: str,
+    include_runtime: bool,
+) -> str:
+    lines = []
+    if include_runtime:
+        lines.append("; Note: link Micro-XRCE-DDS-Client v3.0.2 as an ESP-IDF component before building.")
+    lines.extend([
         f"[env:{board}]",
         f"platform = {platform}",
         f"board = {board}",
@@ -35,6 +42,7 @@ def _render_platformio_ini(board: str, platform: str, framework: str) -> str:
         "monitor_speed = 115200",
         "",
     ])
+    return "\n".join(lines)
 
 
 def _render_root_cmake(project_name: str) -> str:
@@ -57,7 +65,12 @@ def _render_src_cmake(src_files: list[str]) -> str:
     ])
 
 
-def generate_platformio_project(config: BloomConfig, output_dir: str | Path) -> Path:
+def generate_platformio_project(
+    config: BloomConfig,
+    output_dir: str | Path,
+    *,
+    include_runtime: bool = True,
+) -> Path:
     entry = _TARGETS.get(config.target.platform)
     if entry is None:
         supported = ", ".join(sorted(_TARGETS))
@@ -77,6 +90,13 @@ def generate_platformio_project(config: BloomConfig, output_dir: str | Path) -> 
             f"(supported: {', '.join(target.supported_transports)})"
         )
 
+    board = config.target.board or target.default_board
+    if board not in target.supported_boards:
+        raise ValueError(
+            f"Unsupported board {board!r} for target {target.name!r} "
+            f"(supported: {', '.join(target.supported_boards)})"
+        )
+
     validate_gpio(config.gpio)
 
     out = Path(output_dir)
@@ -85,18 +105,18 @@ def generate_platformio_project(config: BloomConfig, output_dir: str | Path) -> 
     include_dir.mkdir(parents=True, exist_ok=True)
     src_dir.mkdir(parents=True, exist_ok=True)
 
-    board = config.target.board or target.default_board
     (out / "platformio.ini").write_text(
-        _render_platformio_ini(board, target.platform, config.target.framework),
+        _render_platformio_ini(board, target.platform, config.target.framework, include_runtime),
         encoding="utf-8",
     )
 
     c_files: set[str] = set()
-    for header in sorted(RUNTIME_DIR.glob("*.h")):
-        shutil.copy2(header, include_dir / header.name)
-    for source in sorted(RUNTIME_DIR.glob("*.c")):
-        shutil.copy2(source, src_dir / source.name)
-        c_files.add(source.name)
+    if include_runtime:
+        for header in sorted(RUNTIME_DIR.glob("*.h")):
+            shutil.copy2(header, include_dir / header.name)
+        for source in sorted(RUNTIME_DIR.glob("*.c")):
+            shutil.copy2(source, src_dir / source.name)
+            c_files.add(source.name)
 
     for path in generate_hal_files(config, target, out):
         if path.suffix == ".c":

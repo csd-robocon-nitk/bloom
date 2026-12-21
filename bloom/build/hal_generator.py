@@ -81,11 +81,15 @@ def generate_hal_files(
     src_dir.mkdir(parents=True, exist_ok=True)
 
     gpio_header_dst = include_dir / "bloom_gpio.h"
-    gpio_source_dst = src_dir / "bloom_gpio.c"
     pins_header_dst = include_dir / "bloom_pins.h"
 
     shutil.copy2(target.hal_include_dir / "bloom_gpio.h", gpio_header_dst)
-    shutil.copy2(target.hal_source_dir / "gpio.c", gpio_source_dst)
     pins_header_dst.write_text(_render_pins_header(config.gpio), encoding="utf-8")
 
-    return [gpio_header_dst, gpio_source_dst, pins_header_dst]
+    written = [gpio_header_dst, pins_header_dst]
+    if config.gpio:
+        gpio_source_dst = src_dir / "bloom_gpio.c"
+        shutil.copy2(target.hal_source_dir / "gpio.c", gpio_source_dst)
+        written.insert(1, gpio_source_dst)
+
+    return written

@@ -35,8 +35,11 @@ def test_generates_hal_files_and_pins_header(tmp_path):
 
 
 def test_empty_gpio_generates_valid_noop_init(tmp_path):
-    generate_hal_files(_cfg([]), ESP32_TARGET, tmp_path)
+    written = generate_hal_files(_cfg([]), ESP32_TARGET, tmp_path)
     pins_h = (tmp_path / "include/bloom_pins.h").read_text(encoding="utf-8")
     assert "static inline bool bloom_pins_init(void)" in pins_h
     assert "return true;" in pins_h
     assert "bloom_gpio_init(" not in pins_h
+    assert (tmp_path / "include/bloom_gpio.h").exists()
+    assert not (tmp_path / "src/bloom_gpio.c").exists()
+    assert len(written) == 2

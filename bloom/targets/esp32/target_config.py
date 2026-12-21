@@ -5,7 +5,7 @@ from bloom.parser.yaml_parser import GpioPinConfig
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
 FLASH_PINS = frozenset(range(6, 12))
-INPUT_ONLY_PINS = frozenset({34, 35, 36, 37, 38, 39})
+INPUT_ONLY_PINS = frozenset({34, 35, 36, 39})
 # Excludes flash pins (6-11) and pins not broken out on esp32dev / WROOM-32 (20, 24, 28-31, 37, 38).
 VALID_GPIO_PINS = frozenset(range(0, 40)) - FLASH_PINS - frozenset({20, 24, 28, 29, 30, 31, 37, 38})
 
@@ -14,6 +14,7 @@ VALID_GPIO_PINS = frozenset(range(0, 40)) - FLASH_PINS - frozenset({20, 24, 28, 
 class Esp32TargetConfig:
     name: str
     default_board: str
+    supported_boards: tuple[str, ...]
     platform: str
     supported_frameworks: tuple[str, ...]
     supported_transports: tuple[str, ...]
@@ -26,6 +27,7 @@ class Esp32TargetConfig:
 ESP32_TARGET = Esp32TargetConfig(
     name="esp32",
     default_board="esp32dev",
+    supported_boards=("esp32dev",),
     platform="espressif32",
     supported_frameworks=("espidf",),
     supported_transports=("udp",),

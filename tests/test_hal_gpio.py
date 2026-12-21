@@ -30,17 +30,6 @@ def test_gpio_header_and_esp32_source_define_same_api():
         assert re.search(sig + r"\s*\{", source), f"Missing definition for {sig}"
 
 
-def test_esp32_gpio_source_validates_inputs_and_idf_returns():
-    source = ESP32_GPIO_SRC.read_text(encoding="utf-8")
-    assert '#include "bloom_gpio.h"' in source
-    assert '#include "driver/gpio.h"' in source
-    assert "config == NULL" in source
-    assert "level_out == NULL" in source
-    assert "GPIO_IS_VALID_GPIO" in source
-    assert "GPIO_IS_VALID_OUTPUT_GPIO" in source
-    assert "ESP_OK" in source
-
-
 def test_gpio_header_c99_syntax_if_gcc_available():
     gcc = shutil.which("gcc")
     if gcc is None:

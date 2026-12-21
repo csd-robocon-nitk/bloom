@@ -3,12 +3,12 @@ from bloom.parser.yaml_parser import AgentConfig, BloomConfig, GpioPinConfig, Ta
 from bloom.build.platformio_generator import generate_platformio_project
 
 
-def _cfg(platform="esp32", framework="espidf", transport="udp", gpio=None):
+def _cfg(platform="esp32", framework="espidf", transport="udp", board=None, gpio=None):
     return BloomConfig(
         project_name="wheel_controller",
         ros_package_name="bloom_interfaces",
         interfaces_dir="interfaces",
-        target=TargetConfig(platform, framework, None, transport, AgentConfig("192.168.1.100", 8888)),
+        target=TargetConfig(platform, framework, board, transport, AgentConfig("192.168.1.100", 8888)),
         publishers=[],
         subscribers=[],
         gpio=gpio if gpio is not None else [GpioPinConfig("motor_enable", 25, "output")],
@@ -90,3 +90,18 @@ def test_stale_c_file_not_registered_in_src_cmake(tmp_path):
     generate_platformio_project(_cfg(), out)
     src_cmake = (out / "src/CMakeLists.txt").read_text(encoding="utf-8")
     assert "old_removed_driver.c" not in src_cmake
+
+
+def test_unsupported_esp32_board_rejected(tmp_path):
+    with pytest.raises(ValueError, match="board"):
+        generate_platformio_project(_cfg(board="esp32-c3-devkitm-1"), tmp_path / "fw")
+
+
+def test_include_runtime_false_omits_xrce_runtime(tmp_path):
+    out = generate_platformio_project(_cfg(), tmp_path / "fw", include_runtime=False)
+    assert not (out / "src/bloom_runtime.c").exists()
+    assert not (out / "src/bloom_transport_udp.c").exists()
+    src_cmake = (out / "src/CMakeLists.txt").read_text(encoding="utf-8")
+    assert "bloom_runtime.c" not in src_cmake
+    assert '"bloom_gpio.c"' in src_cmake
+    assert '"main.c"' in src_cmake

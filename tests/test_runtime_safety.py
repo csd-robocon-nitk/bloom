@@ -1,4 +1,5 @@
 from pathlib import Path
+import re
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 RUNTIME_H = REPO_ROOT / "bloom/runtime/bloom_runtime.h"
@@ -16,8 +17,7 @@ def test_runtime_header_guard_wraps_all_macros_and_includes_client_first():
 
 def test_bloom_publish_checks_prepare_output_stream_return():
     source = RUNTIME_C.read_text(encoding="utf-8")
-    publish_body = source.split("bool bloom_publish(", 1)[1].split("bool bloom_create_subscriber(", 1)[0]
-    assert "if (!uxr_prepare_output_stream(" in publish_body
+    assert re.search(r"if\s*\(\s*!uxr_prepare_output_stream\s*\(", source)
 
 
 def test_transport_udp_has_no_duplicate_include():

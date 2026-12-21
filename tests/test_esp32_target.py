@@ -30,7 +30,11 @@ def test_invalid_esp32_pins_raise(pin_cfg, match):
 def test_esp32_target_metadata():
     assert ESP32_TARGET.name == "esp32"
     assert ESP32_TARGET.default_board == "esp32dev"
+    assert ESP32_TARGET.supported_boards == ("esp32dev",)
     assert ESP32_TARGET.platform == "espressif32"
     assert ESP32_TARGET.supported_frameworks == ("espidf",)
+    assert ESP32_TARGET.supported_transports == ("udp",)
+    assert 37 not in ESP32_TARGET.input_only_pins
+    assert 38 not in ESP32_TARGET.input_only_pins
     assert (ESP32_TARGET.hal_include_dir / "bloom_gpio.h").exists()
     assert (ESP32_TARGET.hal_source_dir / "gpio.c").exists()
