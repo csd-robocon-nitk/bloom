@@ -337,8 +337,8 @@ Fields used by `config/bloom.yaml`:
 - [x] `.msg` parser and primitive type mapping
 - [x] `.msg` to IDL to C generation pipeline
 - [x] Core C runtime over IPv4 UDP
-- [ ] ROS 2-compliant IDL module namespacing (`<pkg>::msg::<Type>`)
-- [ ] End-to-end `ros2 topic pub/echo` verification against Agent v2.4.2
+- [x] ROS 2-compliant IDL module namespacing (`<pkg>::msg::<Type>`)
+- [x] End-to-end `ros2 topic pub/echo` verification against Agent v2.4.2
 - [ ] Arrays, strings, and nested `.msg` dependencies
 - [ ] ESP32 firmware generation (ESP-IDF / PlatformIO)
 - [ ] End-to-end simulator testing
