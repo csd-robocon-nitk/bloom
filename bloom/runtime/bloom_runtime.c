@@ -262,13 +262,14 @@ bool bloom_publish(
 
     ucdrBuffer buffer;
 
-    uxr_prepare_output_stream(
+    if (!uxr_prepare_output_stream(
         &runtime->session,
         runtime->reliable_out,
         runtime->datawriter_id,
         &buffer,
         message_size
-    );
+    ))
+        return false;
 
     if (!serializer(&buffer, message))
         return false;

@@ -1,9 +1,5 @@
-#define BLOOM_STREAM_HISTORY 8
-#define BLOOM_BUFFER_SIZE \
-    (UXR_CONFIG_UDP_TRANSPORT_MTU * BLOOM_STREAM_HISTORY)
 #ifndef BLOOM_RUNTIME_H
 #define BLOOM_RUNTIME_H
-
 
 #include <stdbool.h>
 #include <stdint.h>
@@ -11,6 +7,10 @@
 #include <uxr/client/client.h>
 
 #include "bloom_transport.h"
+
+#define BLOOM_STREAM_HISTORY 8
+#define BLOOM_BUFFER_SIZE \
+    (UXR_CONFIG_UDP_TRANSPORT_MTU * BLOOM_STREAM_HISTORY)
 
 typedef struct
 {

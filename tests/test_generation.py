@@ -1,7 +1,11 @@
-from pathlib import Path
-from tools.xrce_gen import generate_c_code
+import pytest
+from tools.xrce_gen import GEN_SCRIPT, generate_c_code
 
 
+@pytest.mark.skipif(
+    not GEN_SCRIPT.exists(),
+    reason="Micro-XRCE-DDS-Gen not installed under dependencies/xrce_gen/",
+)
 def test_xrce_code_generation(tmp_path):
     idl_file = tmp_path / "Wheel.idl"
 

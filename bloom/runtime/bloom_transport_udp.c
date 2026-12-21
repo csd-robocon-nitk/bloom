@@ -1,6 +1,4 @@
 #include "bloom_transport.h"
-
-#include "bloom_transport.h"
 #include <stdio.h>
 
 bool bloom_transport_open(

@@ -1,6 +1,10 @@
 [project]
 name = "bloom"
 version = "0.1.0"
+dependencies = ["pyyaml"]
+
+[project.optional-dependencies]
+dev = ["pytest"]
 
 [tool.setuptools.packages.find]
 include = ["bloom*", "cli*", "config*", "generated*", "dependencies*"]

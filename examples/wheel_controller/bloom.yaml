@@ -9,7 +9,21 @@ interfaces:
 
 target:
   platform: esp32
+  framework: espidf
+  board: esp32dev
   transport: udp
   agent:
     address: 192.168.1.100
     port: 8888
+
+publishers:
+  - topic: /wheel
+    msg: Wheel
+
+hardware:
+  gpio:
+    - name: motor_enable
+      pin: 25
+      mode: output
+      pull: none
+      initial_level: 0
