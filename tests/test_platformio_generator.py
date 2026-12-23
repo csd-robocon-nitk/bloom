@@ -1,6 +1,9 @@
+from pathlib import Path
 import pytest
-from bloom.parser.yaml_parser import AgentConfig, BloomConfig, GpioPinConfig, TargetConfig
+from bloom.parser.yaml_parser import AgentConfig, BloomConfig, GpioPinConfig, TargetConfig, TopicConfig
 from bloom.build.platformio_generator import generate_platformio_project
+
+REPO_ROOT = Path(__file__).resolve().parents[1]
 
 
 def _cfg(platform="esp32", framework="espidf", transport="udp", board=None, gpio=None):
@@ -101,7 +104,35 @@ def test_include_runtime_false_omits_xrce_runtime(tmp_path):
     out = generate_platformio_project(_cfg(), tmp_path / "fw", include_runtime=False)
     assert not (out / "src/bloom_runtime.c").exists()
     assert not (out / "src/bloom_transport_udp.c").exists()
+    assert not (out / "src/publisher.c").exists()
+    assert not (out / "src/subscriber.c").exists()
     src_cmake = (out / "src/CMakeLists.txt").read_text(encoding="utf-8")
     assert "bloom_runtime.c" not in src_cmake
     assert '"bloom_gpio.c"' in src_cmake
+    assert '"main.c"' in src_cmake
+
+
+def test_generates_ros_app_files_and_idl_when_interfaces_dir_given(tmp_path):
+    cfg = _cfg()
+    cfg.publishers = [TopicConfig("/wheel", "Wheel")]
+    interfaces_dir = REPO_ROOT / "examples/wheel_controller/interfaces"
+
+    out = generate_platformio_project(
+        cfg,
+        tmp_path / "fw",
+        interfaces_dir=interfaces_dir,
+        run_xrce_gen=False,
+    )
+
+    assert (out / "idl/Wheel.idl").exists()
+    assert (out / "src/publisher.c").exists()
+    assert (out / "src/subscriber.c").exists()
+    main_c = (out / "src/main.c").read_text(encoding="utf-8")
+    assert "bloom_init(" in main_c
+    assert "bloom_publishers_init(&runtime)" in main_c
+    assert "bloom_subscribers_init(&runtime)" in main_c
+
+    src_cmake = (out / "src/CMakeLists.txt").read_text(encoding="utf-8")
+    assert '"publisher.c"' in src_cmake
+    assert '"subscriber.c"' in src_cmake
     assert '"main.c"' in src_cmake

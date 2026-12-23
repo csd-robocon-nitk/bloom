@@ -3,6 +3,10 @@ from pathlib import Path
 import shutil
 
 from bloom.build.hal_generator import generate_hal_files
+from bloom.generator.idl_generator import generate_interfaces
+from bloom.generator.main_generator import generate_main
+from bloom.generator.publisher_generator import generate_publisher
+from bloom.generator.subscriber_generator import generate_subscriber
 from bloom.parser.yaml_parser import BloomConfig, GpioPinConfig
 from bloom.targets.esp32.target_config import ESP32_TARGET, Esp32TargetConfig, validate_esp32_gpio
 
@@ -70,6 +74,8 @@ def generate_platformio_project(
     output_dir: str | Path,
     *,
     include_runtime: bool = True,
+    interfaces_dir: str | Path | None = None,
+    run_xrce_gen: bool = True,
 ) -> Path:
     entry = _TARGETS.get(config.target.platform)
     if entry is None:
@@ -118,13 +124,28 @@ def generate_platformio_project(
             shutil.copy2(source, src_dir / source.name)
             c_files.add(source.name)
 
+        if interfaces_dir is not None and (config.publishers or config.subscribers):
+            idl_dir = out / "idl"
+            for path in generate_interfaces(config, interfaces_dir, idl_dir, run_xrce_gen=run_xrce_gen):
+                if path.suffix == ".h":
+                    shutil.copy2(path, include_dir / path.name)
+                elif path.suffix == ".c":
+                    shutil.copy2(path, src_dir / path.name)
+                    c_files.add(path.name)
+
+        c_files.add(generate_publisher(config, src_dir).name)
+        c_files.add(generate_subscriber(config, src_dir).name)
+
     for path in generate_hal_files(config, target, out):
         if path.suffix == ".c":
             c_files.add(path.name)
 
     main_c = src_dir / "main.c"
     if not main_c.exists():
-        main_c.write_text(_STARTER_MAIN_C, encoding="utf-8")
+        if include_runtime:
+            generate_main(config, src_dir)
+        else:
+            main_c.write_text(_STARTER_MAIN_C, encoding="utf-8")
     c_files.add("main.c")
 
     (out / "CMakeLists.txt").write_text(_render_root_cmake(config.project_name), encoding="utf-8")
