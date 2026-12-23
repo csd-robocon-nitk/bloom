@@ -1,0 +1,75 @@
+#include "bloom_runtime.h"
+
+#include <stddef.h>
+{% for header in msg_headers %}
+#include "{{ header }}"
+{% endfor %}
+{% for sub in subscribers %}
+
+static void (*s_{{ sub.slug }}_callback)(const {{ sub.c_type }} *msg) = NULL;
+
+void bloom_set_{{ sub.slug }}_callback(void (*callback)(const {{ sub.c_type }} *msg))
+{
+    s_{{ sub.slug }}_callback = callback;
+}
+{% endfor %}
+{% if subscribers %}
+
+static void bloom_topic_callback(
+    uxrSession *session,
+    uxrObjectId object_id,
+    uint16_t request_id,
+    uxrStreamId stream_id,
+    struct ucdrBuffer *ub,
+    uint16_t length,
+    void *args
+)
+{
+    (void)session;
+    (void)object_id;
+    (void)request_id;
+    (void)stream_id;
+    (void)length;
+    (void)args;
+{% for sub in subscribers %}
+    {
+        {{ sub.c_type }} msg;
+        if ({{ sub.c_type }}_deserialize_topic(ub, &msg))
+        {
+            if (s_{{ sub.slug }}_callback != NULL)
+                s_{{ sub.slug }}_callback(&msg);
+            return;
+        }
+    }
+{% endfor %}
+}
+{% endif %}
+
+bool bloom_subscribers_init(BloomRuntime *runtime)
+{
+{% if subscribers %}
+    if (runtime == NULL)
+        return false;
+
+    bloom_set_topic_callback(runtime, bloom_topic_callback, NULL);
+
+    if (!bloom_create_subscriber(runtime))
+        return false;
+{% for sub in subscribers %}
+
+    if (!bloom_create_topic(runtime, "{{ sub.dds_topic }}", "{{ sub.dds_type }}"))
+        return false;
+
+    if (!bloom_create_datareader(runtime, "{{ sub.dds_topic }}", "{{ sub.dds_type }}"))
+        return false;
+{% endfor %}
+
+    if (!bloom_request_data(runtime))
+        return false;
+{% else %}
+    (void)runtime;
+{% endif %}
+
+    return true;
+}
+

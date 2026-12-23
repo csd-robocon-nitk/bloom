@@ -1,0 +1,46 @@
+#include "bloom_runtime.h"
+
+#include <stddef.h>
+{% for header in msg_headers %}
+#include "{{ header }}"
+{% endfor %}
+{% for pub in publishers %}
+
+static bool serialize_{{ pub.slug }}(ucdrBuffer *buffer, const void *message)
+{
+    return {{ pub.c_type }}_serialize_topic(buffer, (const {{ pub.c_type }} *)message);
+}
+
+bool bloom_publish_{{ pub.slug }}(BloomRuntime *runtime, const {{ pub.c_type }} *msg)
+{
+    if (runtime == NULL || msg == NULL)
+        return false;
+
+    uint32_t size = {{ pub.c_type }}_size_of_topic(msg, 0);
+    return bloom_publish(runtime, msg, size, serialize_{{ pub.slug }});
+}
+{% endfor %}
+
+bool bloom_publishers_init(BloomRuntime *runtime)
+{
+{% if publishers %}
+    if (runtime == NULL)
+        return false;
+
+    if (!bloom_create_publisher(runtime))
+        return false;
+{% for pub in publishers %}
+
+    if (!bloom_create_topic(runtime, "{{ pub.dds_topic }}", "{{ pub.dds_type }}"))
+        return false;
+
+    if (!bloom_create_datawriter(runtime, "{{ pub.dds_topic }}", "{{ pub.dds_type }}"))
+        return false;
+{% endfor %}
+{% else %}
+    (void)runtime;
+{% endif %}
+
+    return true;
+}
+
