@@ -80,7 +80,7 @@ def main(argv: list[str] | None = None) -> int:
     print(banner)
 
     if args.help or not args.config:
-        print(format_help())
+        print(f"{format_help()}\n")
         return 0
 
     try:
@@ -95,7 +95,7 @@ def main(argv: list[str] | None = None) -> int:
         print(f"Error: {exc}", file=sys.stderr)
         return 1
 
-    print(f"  Generated: {generated}")
+    print(f"  Generated: {generated}\n")
     return 0
 
 
