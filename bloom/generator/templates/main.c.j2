@@ -1,0 +1,47 @@
+#include "bloom_pins.h"
+#include "bloom_runtime.h"
+
+#include <stdbool.h>
+#include <stdint.h>
+
+bool bloom_publishers_init(BloomRuntime *runtime);
+bool bloom_subscribers_init(BloomRuntime *runtime);
+
+#define BLOOM_AGENT_IP "{{ agent_address }}"
+#define BLOOM_AGENT_PORT {{ agent_port }}
+#define BLOOM_CLIENT_KEY {{ client_key }}
+
+{% if is_espidf %}
+void app_main(void)
+{% else %}
+int main(void)
+{% endif %}
+{
+    if (!bloom_pins_init())
+        return{% if not is_espidf %} 1{% endif %};
+
+    BloomRuntime runtime;
+    if (!bloom_init(&runtime, BLOOM_AGENT_IP, BLOOM_AGENT_PORT, BLOOM_CLIENT_KEY))
+        return{% if not is_espidf %} 1{% endif %};
+
+    if (!bloom_create_participant(&runtime, "{{ participant_name }}"))
+        goto cleanup;
+
+    if (!bloom_publishers_init(&runtime))
+        goto cleanup;
+
+    if (!bloom_subscribers_init(&runtime))
+        goto cleanup;
+
+    while (1)
+    {
+        bloom_spin(&runtime, 100);
+    }
+
+cleanup:
+    bloom_shutdown(&runtime);
+{% if not is_espidf %}
+    return 0;
+{% endif %}
+}
+
